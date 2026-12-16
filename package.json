@@ -1,0 +1,20 @@
+{
+  "name": "jansmriti",
+  "version": "1.0.0",
+  "description": "JANSMRITI — Intelligent Census and Population Survey Agent powered by Hindsight operational memory",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "census",
+    "population-survey",
+    "hindsight",
+    "ai-memory",
+    "civic-tech",
+    "multilingual"
+  ],
+  "license": "MIT"
+}

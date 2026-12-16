@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JANSMRITI — Intelligent Census &amp; Population Survey Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="civic-ribbon" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="16" stroke="currentColor" stroke-width="2" />
+            <path d="M10 19.5L18 11l8 8.5M12.5 17.5V26h11v-8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="18" cy="21" r="2.2" fill="#D97706" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            JANSMRITI <span class="brand-native">జనస్మృతి • जनस्मृति</span>
+          </div>
+          <div class="brand-sub">Intelligent Census &amp; Population Survey Agent</div>
+        </div>
+      </div>
+
+      <nav class="portal-nav" aria-label="Primary Portals">
+        <button class="nav-pill active" data-tab="overview">Overview</button>
+        <button class="nav-pill" data-tab="citizen">Citizen Portal</button>
+        <button class="nav-pill" data-tab="enumerator">Enumerator Portal</button>
+        <button class="nav-pill" data-tab="government">Government &amp; Memory AI</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="live-chip" id="liveStatusChip">
+          <span class="pulse-dot"></span>
+          <span id="liveChipText">100 HH • Hindsight Active</span>
+        </span>
+        <button class="btn btn-secondary btn-sm" id="hindsightCloudBtn" title="Connect your Hindsight Cloud API key and memory bank">
+          ☁ <span id="cloudBtnText">Connect Hindsight Cloud</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="resetDemoBtn" title="Reset Household #1042 to Cycle 1 for live replay">
+          ↺ Reset #1042
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <!-- ==================== 1. OVERVIEW & PITCH ==================== -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">EXPERIENCE-DRIVEN POPULATION ENUMERATION • HINDSIGHT CORE</div>
+          <h1 class="hero-title">
+            Every survey starts with a questionnaire.<br />
+            <span class="accent-underline">Why should every survey start from zero?</span>
+          </h1>
+          <p class="hero-lead">
+            JANSMRITI remembers previously verified household records, focuses authorized follow-up surveys on what changed, learns resident availability from past visits, and catches duplicates before they reach governance dashboards.
+          </p>
+          <div class="hero-cta-row">
+            <button class="btn btn-primary" data-goto="citizen">Launch Citizen Voice Demo (#1042)</button>
+            <button class="btn btn-secondary" data-goto="enumerator">Open Enumerator Workspace</button>
+            <button class="btn btn-ghost" data-goto="government">Inspect Hindsight Memory AI →</button>
+          </div>
+
+          <div class="hero-metrics-strip">
+            <div class="mini-stat">
+              <div class="mini-stat-val">14 → 3</div>
+              <div class="mini-stat-lbl">Questions per follow-up</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val">−86%</div>
+              <div class="mini-stat-lbl">Failed visits by Cycle 3</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val">3 Languages</div>
+              <div class="mini-stat-lbl">Telugu • Hindi • English</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-val">100 HH</div>
+              <div class="mini-stat-lbl">Live 3-Cycle Simulation</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Illustrative Household #1042 Live Card -->
+        <aside class="card card-elevated hero-showcase">
+          <div class="card-header-row">
+            <div>
+              <span class="mono-tag">HYDERABAD • HH-1042</span>
+              <h2 class="card-title-sm" style="margin-top:6px;">Illustrative Household Recall</h2>
+            </div>
+            <span class="status-badge" id="hero1042Badge">Cycle 2 Ready</span>
+          </div>
+          <p class="muted-sm" id="hero1042Address">Rameshwar Rao K. • Madhapur Lane 4, Ward 02</p>
+
+          <div class="comparison-split">
+            <div class="split-box">
+              <div class="split-label">Initial Survey (Retained)</div>
+              <ul class="kv-list">
+                <li><span>Family members</span><strong id="heroPrevMembers">5</strong></li>
+                <li><span>Employed members</span><strong id="heroPrevEmployed">2</strong></li>
+                <li><span>Students</span><strong>2</strong></li>
+                <li><span>Senior citizens</span><strong>1</strong></li>
+              </ul>
+            </div>
+            <div class="split-arrow" aria-hidden="true">→</div>
+            <div class="split-box split-box-highlight">
+              <div class="split-label" id="heroAfterLabel">Current / Next Survey State</div>
+              <ul class="kv-list">
+                <li><span>Family members</span><strong id="heroCurrMembers">5</strong></li>
+                <li><span>Employed residents</span><strong id="heroCurrEmployed">2</strong></li>
+                <li><span>Students</span><strong id="heroCurrStudents">2</strong></li>
+                <li><span>Senior citizens</span><strong id="heroCurrSeniors">1</strong></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="quote-box">
+            <div class="quote-label">Hindsight Targeted Question</div>
+            <p>“Has there been any change in household members, employment status, or residence since the previous survey?”</p>
+            <div class="quote-reply">
+              <strong>Citizen response:</strong> “One family member moved to Bengaluru, and another got a job.”
+            </div>
+          </div>
+
+          <div class="showcase-actions">
+            <button class="btn btn-primary btn-sm" id="quickSimulate1042Btn">Simulate #1042 Delta Live</button>
+            <button class="btn btn-ghost btn-sm" data-goto="citizen">Open Voice Assistant →</button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Hindsight 5 Core Operations + Learning Curve -->
+      <section class="section-block">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">THE CORE DIFFERENTIATOR</div>
+            <h2>How Hindsight Powers Operational Memory</h2>
+          </div>
+          <p class="section-desc">Without Hindsight, this is just a digital form. With Hindsight, JANSMRITI accumulates operational experience across every survey cycle.</p>
+        </div>
+
+        <div class="hindsight-pipeline">
+          <div class="pipe-node">
+            <div class="pipe-num">01</div>
+            <h3>Retain</h3>
+            <p>Stores verified household deltas, visit outcomes, and versioned records after human approval.</p>
+          </div>
+          <div class="pipe-node">
+            <div class="pipe-num">02</div>
+            <h3>Recall</h3>
+            <p>Retrieves prior household composition and confirmed availability before any repeat visit begins.</p>
+          </div>
+          <div class="pipe-node">
+            <div class="pipe-num">03</div>
+            <h3>Reflect</h3>
+            <p>Identifies ward-level missed-visit patterns, migration corridors, and recurring data anomalies.</p>
+          </div>
+          <div class="pipe-node">
+            <div class="pipe-num">04</div>
+            <h3>Feedback</h3>
+            <p>Learns from enumerator duplicate merges, corrections, and door-locked outcomes.</p>
+          </div>
+          <div class="pipe-node pipe-node-accent">
+            <div class="pipe-num">05</div>
+            <h3>Adaptation</h3>
+            <p>Generates short delta questionnaires, optimal evening/weekend schedules, and assisted-visit routes.</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+          <div class="card-header-row">
+            <div>
+              <h3 class="card-title-sm">Demonstrating the 5-Survey Learning Curve</h3>
+              <p class="muted-sm">How agent behaviour evolves from Survey 1 to Survey 5</p>
+            </div>
+          </div>
+          <div class="learning-curve-grid" id="overviewLearningCurve"></div>
+        </div>
+      </section>
+
+      <!-- Existing vs Proposed -->
+      <section class="section-block">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">PARADIGM SHIFT</div>
+            <h2>Existing Census Workflow vs. JANSMRITI</h2>
+          </div>
+        </div>
+        <div class="card table-card">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>Existing System</th>
+                <th>JANSMRITI + Hindsight</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Field visits</td><td>Repeated door-to-door visits</td><td class="td-good">Targeted verification visits using recalled availability</td></tr>
+              <tr><td>Questionnaires</td><td>Repetitive full forms every cycle</td><td class="td-good">Context-aware delta questionnaires (14 → 3 questions)</td></tr>
+              <tr><td>Record state</td><td>Static, disconnected survey snapshots</td><td class="td-good">Persistent, versioned operational memory</td></tr>
+              <tr><td>Quality assurance</td><td>Manual post-hoc inconsistency checks</td><td class="td-good">AI-assisted duplicate &amp; anomaly detection with human approval</td></tr>
+              <tr><td>Scheduling</td><td>Fixed daytime enumerator schedules</td><td class="td-good">Adaptive evening/weekend recommendations from past outcomes</td></tr>
+              <tr><td>Accessibility</td><td>Manual data entry &amp; language friction</td><td class="td-good">Multilingual voice-assisted entry (Telugu, Hindi, English) + offline sync</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Stakeholders, Revenue & Jury Safeguards -->
+      <section class="section-block two-col-grid">
+        <div class="card">
+          <div class="eyebrow">WHO USES JANSMRITI &amp; SUSTAINABILITY</div>
+          <h3 class="card-title-sm" style="margin-bottom:12px;">Year-Round Multi-Survey Utility &amp; Revenue Model</h3>
+          <div class="tag-cloud">
+            <span class="soft-tag">Municipal Corporations</span>
+            <span class="soft-tag">Census Departments</span>
+            <span class="soft-tag">Gram Panchayats</span>
+            <span class="soft-tag">Welfare Verification</span>
+            <span class="soft-tag">Demographic NGOs</span>
+            <span class="soft-tag">Field Research Agencies</span>
+          </div>
+          <ul class="compact-list" style="margin-top:14px;">
+            <li><strong>B2G Licensing:</strong> State &amp; municipal survey departments for recurring household verification.</li>
+            <li><strong>SaaS Subscriptions:</strong> Policy NGOs and demographic survey agencies.</li>
+            <li><strong>API Integration:</strong> Plug-in Hindsight memory layer for existing survey apps.</li>
+            <li><strong>Custom Deployment:</strong> Air-gapped or sovereign cloud municipal rollouts.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">GOVERNANCE &amp; SAFEGUARDS</div>
+          <h3 class="card-title-sm" style="margin-bottom:12px;">Addressing Real-World Field Challenges</h3>
+          <div class="faq-list">
+            <details open>
+              <summary>What about citizens without smartphones?</summary>
+              <p>Assisted enumeration through field teachers/officers, guided by Hindsight's optimal visit schedule and offline mode.</p>
+            </details>
+            <details>
+              <summary>What if citizens or AI introduce incorrect information?</summary>
+              <p>Every update goes through demographic consistency checks, immutable record versioning, and human enumerator approval before retention.</p>
+            </details>
+            <details>
+              <summary>What if there is no internet in remote communities?</summary>
+              <p>Enumerators record delta updates offline and synchronize securely once connectivity returns (try it in the Enumerator Portal).</p>
+            </details>
+            <details>
+              <summary>How is sensitive census data protected?</summary>
+              <p>Authorized-only recall, role-based access controls, data minimization, audit logs, and synthetic prototype data for this demo.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== 2. CITIZEN PORTAL ==================== -->
+    <section id="tab-citizen" class="tab-panel">
+      <div class="portal-header">
+        <div>
+          <div class="eyebrow">PORTAL 01 • CITIZEN SELF-ENUMERATION &amp; ASSISTED VOICE</div>
+          <h2>Multilingual AI Voice Census Assistant</h2>
+          <p class="muted">Answer only what changed since your last verified survey in Telugu, Hindi, or English.</p>
+        </div>
+        <div class="portal-controls">
+          <label class="inline-field">
+            <span>Household</span>
+            <select id="citizenHouseholdSelect"></select>
+          </label>
+          <label class="inline-field">
+            <span>Language</span>
+            <select id="citizenLanguageSelect">
+              <option value="Telugu">Telugu (తెలుగు)</option>
+              <option value="Hindi">Hindi (हिन्दी)</option>
+              <option value="English">English</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="citizen-grid">
+        <!-- Recalled Context Card -->
+        <aside class="card">
+          <div class="card-header-row">
+            <div>
+              <span class="mono-tag" id="citHhId">HH-1042</span>
+              <h3 class="card-title-sm" id="citHhHead" style="margin-top:6px;">Rameshwar Rao K.</h3>
+            </div>
+            <span class="status-badge" id="citHhStatus">Pending</span>
+          </div>
+          <p class="muted-sm" id="citHhAddr">Madhapur Lane 4, Hyderabad</p>
+
+          <div class="recall-banner">
+            <strong>Hindsight Recalled Record</strong>
+            <span id="citRecallMeta">Cycle 1 Baseline • 11 fields auto-filled</span>
+          </div>
+
+          <div class="stat-grid-2x2">
+            <div class="stat-box">
+              <span class="stat-box-lbl">Family Members</span>
+              <strong class="stat-box-val" id="citValMembers">5</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-lbl">Employed</span>
+              <strong class="stat-box-val" id="citValEmployed">2</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-lbl">Students</span>
+              <strong class="stat-box-val" id="citValStudents">2</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-box-lbl">Senior Citizens</span>
+              <strong class="stat-box-val" id="citValSeniors">1</strong>
+            </div>
+          </div>
+
+          <div class="sub-section">
+            <div class="sub-label">Preferred Visit Window (Learned)</div>
+            <div class="chip-info" id="citBestWindow">Weekdays 18:30–20:30</div>
+          </div>
+
+          <div class="sub-section">
+            <div class="sub-label">Record Version History</div>
+            <div class="timeline-compact" id="citHistoryList"></div>
+          </div>
+        </aside>
+
+        <!-- Voice & Conversation Interface -->
+        <div class="card voice-workspace">
+          <div class="card-header-row">
+            <div>
+              <h3 class="card-title-sm">Conversational Delta Check</h3>
+              <p class="muted-sm">Speak using your microphone or tap a realistic sample utterance below.</p>
+            </div>
+            <label class="toggle-inline">
+              <input type="checkbox" id="ttsToggle" />
+              <span>Read AI replies aloud</span>
+            </label>
+          </div>
+
+          <div class="chat-feed" id="citizenChatFeed"></div>
+
+          <div class="sample-chips-row">
+            <span class="chips-label">Try sample responses:</span>
+            <button class="sample-chip" data-lang="English" data-text="One family member moved to Bengaluru, and another got a job.">
+              🇬🇧 “One member moved to Bengaluru, another got a job”
+            </button>
+            <button class="sample-chip" data-lang="Telugu" data-text="ఒక కుటుంబ సభ్యుడు బెంగళూరుకు వెళ్లారు, మరొకరికి ఉద్యోగం వచ్చింది.">
+              🇮🇳 తెలుగు: “ఒకరు బెంగళూరుకు వెళ్లారు, మరొకరికి ఉద్యోగం వచ్చింది”
+            </button>
+            <button class="sample-chip" data-lang="Hindi" data-text="एक सदस्य बेंगलुरु चला गया, और दूसरे को नौकरी मिल गई।">
+              🇮🇳 हिन्दी: “एक सदस्य बेंगलुरु चला गया, दूसरे को नौकरी मिली”
+            </button>
+            <button class="sample-chip" data-lang="English" data-text="No change since the last survey, everything is the same.">
+              ✓ “No changes since last survey”
+            </button>
+          </div>
+
+          <form class="voice-input-bar" id="citizenVoiceForm">
+            <button type="button" class="btn-mic" id="micBtn" title="Speak with Web Speech API">
+              🎙️ <span id="micLabel">Speak</span>
+            </button>
+            <input
+              type="text"
+              id="citizenTextInput"
+              placeholder="Describe any changes in Telugu, Hindi, or English..."
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-primary">Analyze Delta</button>
+          </form>
+
+          <!-- Proposed Structured Record Diff -->
+          <div class="diff-proposal hidden" id="citizenDiffCard">
+            <div class="card-header-row">
+              <div>
+                <div class="eyebrow">STRUCTURED DELTA EXTRACTED</div>
+                <h4 class="card-title-sm">Proposed Household Update (Awaiting Confirmation)</h4>
+              </div>
+              <span class="confidence-pill" id="diffConfidence">94% Confidence</span>
+            </div>
+
+            <div class="diff-events" id="diffEventsList"></div>
+
+            <div class="diff-metrics-row" id="diffMetricsRow"></div>
+
+            <div class="warning-banner hidden" id="diffWarningBanner"></div>
+
+            <div class="diff-actions">
+              <button class="btn btn-emerald" id="commitCitizenDeltaBtn">✓ Verify &amp; Retain in Hindsight</button>
+              <button class="btn btn-ghost btn-sm" id="discardCitizenDeltaBtn">Discard</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ENUMERATOR PORTAL ==================== -->
+    <section id="tab-enumerator" class="tab-panel">
+      <div class="portal-header">
+        <div>
+          <div class="eyebrow">PORTAL 02 • FIELD OFFICER WORKSPACE</div>
+          <h2>Enumerator Smart Verification &amp; Visit Planner</h2>
+          <p class="muted">Manage 100 synthetic Hyderabad households with delta-only forms, learned schedules, duplicate queues, and offline sync.</p>
+        </div>
+        <div class="portal-controls">
+          <label class="toggle-pill" id="offlineModeToggleWrap">
+            <input type="checkbox" id="offlineModeToggle" />
+            <span>Offline Field Mode (<strong id="offlineQueueCount">0</strong> queued)</span>
+          </label>
+          <button class="btn btn-secondary btn-sm" id="syncOfflineBtn" disabled>Sync Offline Queue</button>
+          <button class="btn btn-primary btn-sm" id="openRegisterModalBtn">+ Register Household</button>
+        </div>
+      </div>
+
+      <div class="subtab-bar">
+        <button class="subtab active" data-subtab="registry">Smart Registry &amp; Delta Form</button>
+        <button class="subtab" data-subtab="planner">Intelligent Field Visit Planner</button>
+        <button class="subtab" data-subtab="duplicates">Duplicate &amp; Inconsistency Queue <span class="badge-count" id="anomalyQueueBadge">0</span></button>
+      </div>
+
+      <!-- Subtab A: Registry + Context-Aware Form -->
+      <div id="subtab-registry" class="subtab-panel active">
+        <div class="enum-split">
+          <div class="card registry-pane">
+            <div class="filter-bar">
+              <input type="search" id="enumSearchInput" placeholder="Search HH-ID, name, address..." />
+              <select id="enumWardFilter">
+                <option value="All">All Wards</option>
+                <option value="Ward 01">Ward 01</option>
+                <option value="Ward 02">Ward 02</option>
+                <option value="Ward 03">Ward 03</option>
+                <option value="Ward 04">Ward 04</option>
+              </select>
+              <select id="enumStatusFilter">
+                <option value="All">All Status</option>
+                <option value="Pending">Pending</option>
+                <option value="Verified">Verified</option>
+              </select>
+            </div>
+            <div class="registry-count" id="enumCountLabel">Showing 100 households</div>
+            <div class="household-list" id="enumHouseholdList"></div>
+          </div>
+
+          <div class="card detail-pane" id="enumDetailPane">
+            <div class="empty-state">Select a household from the registry to inspect its Hindsight delta questionnaire.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtab B: Visit Planner -->
+      <div id="subtab-planner" class="subtab-panel">
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h3 class="card-title-sm">Hindsight Recommended Field Visit Schedule</h3>
+              <p class="muted-sm">Automatically prioritizes pending households using confirmed availability learned from prior missed and successful visits.</p>
+            </div>
+            <span class="soft-tag">Avoids weekday morning dead-visits</span>
+          </div>
+          <div class="table-scroll">
+            <table class="clean-table" id="visitPlannerTable">
+              <thead>
+                <tr>
+                  <th>Household</th>
+                  <th>Ward</th>
+                  <th>Past Missed</th>
+                  <th>Recommended Slot (Learned)</th>
+                  <th>Recommended Channel</th>
+                  <th>Quick Action</th>
+                </tr>
+              </thead>
+              <tbody id="visitPlannerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtab C: Duplicate & Inconsistency Queue -->
+      <div id="subtab-duplicates" class="subtab-panel">
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h3 class="card-title-sm">AI-Detected Duplicates &amp; Demographic Inconsistencies</h3>
+              <p class="muted-sm">Flagged automatically for human enumerator approval before Hindsight memory retention.</p>
+            </div>
+          </div>
+          <div id="anomalyListContainer" class="anomaly-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. GOVERNMENT & MEMORY AI PORTAL ==================== -->
+    <section id="tab-government" class="tab-panel">
+      <div class="portal-header">
+        <div>
+          <div class="eyebrow">PORTAL 03 • GOVERNANCE &amp; MEMORY INTELLIGENCE</div>
+          <h2>JANSMRITI Population &amp; Hindsight Intelligence</h2>
+          <p class="muted">Real-time enumeration progress, 3-cycle Hindsight vs. Memory-Disabled comparison, and live operational memory trace.</p>
+        </div>
+        <div class="scale-switch" role="group" aria-label="Dataset Scale">
+          <button class="scale-btn active" data-scale="live">Live 100-HH Simulation</button>
+          <button class="scale-btn" data-scale="city">Municipal Benchmark (3,120 HH)</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="kpi-grid" id="govKpiGrid"></div>
+
+      <!-- Ward Progress + Memory Insights -->
+      <div class="gov-two-col">
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h3 class="card-title-sm">Ward-Wise Survey Completion</h3>
+              <p class="muted-sm" id="wardProgressSubtitle">Live completion across 4 Hyderabad wards</p>
+            </div>
+          </div>
+          <div id="wardProgressBars" class="ward-bars-stack"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h3 class="card-title-sm">AI Memory Insights &amp; Demographics</h3>
+              <p class="muted-sm">Operational efficiency gained from Hindsight recall &amp; reflection</p>
+            </div>
+          </div>
+          <div id="aiInsightsPanel"></div>
+        </div>
+      </div>
+
+      <!-- 3-Cycle Longitudinal Simulation Chart -->
+      <div class="card section-block">
+        <div class="card-header-row">
+          <div>
+            <div class="eyebrow">CONTROLLED BENCHMARK (100 SYNTHETIC HOUSEHOLDS • 3 CYCLES)</div>
+            <h3 class="card-title-sm">JANSMRITI (Hindsight Enabled) vs. Memory-Disabled Survey</h3>
+            <p class="muted-sm">Demonstrates how operational memory slashes repetitive questions, failed door-to-door visits, survey duration, and duplicates.</p>
+          </div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="swatch swatch-indigo"></span>JANSMRITI + Hindsight</span>
+            <span class="legend-item"><span class="swatch swatch-slate"></span>Memory-Disabled Baseline</span>
+          </div>
+        </div>
+        <div id="cycleBenchmarkCharts" class="benchmark-grid"></div>
+      </div>
+
+      <!-- Live Hindsight Cloud Recall & Reflect Console -->
+      <div class="card section-block cloud-console-card">
+        <div class="card-header-row">
+          <div>
+            <div class="eyebrow">HINDSIGHT CLOUD LIVE API CONSOLE</div>
+            <h3 class="card-title-sm">Query Hindsight Memory Bank (<span id="cloudConsoleBankLabel">Local Mode — Connect Cloud Key</span>)</h3>
+            <p class="muted-sm">Execute real <code>/memories/recall</code> or <code>/reflect</code> calls against your Hindsight Cloud bank, or seed Hyderabad households into your bank.</p>
+          </div>
+          <div class="portal-controls">
+            <button class="btn btn-ghost btn-sm" id="openCloudModalFromGovBtn">⚙ Cloud Settings</button>
+            <button class="btn btn-primary btn-sm" id="seedCloudBankBtn">⬆ Seed Demo Households to Cloud</button>
+          </div>
+        </div>
+
+        <div class="sample-chips-row" style="margin-bottom:10px;">
+          <span class="chips-label">Try governance queries:</span>
+          <button class="sample-chip cloud-query-chip" data-q="What is the current status and visit availability of Household HH-1042?">
+            Recall HH-1042 status &amp; availability
+          </button>
+          <button class="sample-chip cloud-query-chip" data-q="Why are enumerator visits failing in Ward 02 and what visit strategy should we use?">
+            Reflect on Ward 02 missed visits
+          </button>
+          <button class="sample-chip cloud-query-chip" data-q="Which households show migration to Bengaluru or Pune?">
+            Recall migration patterns
+          </button>
+        </div>
+
+        <div class="voice-input-bar">
+          <input type="text" id="cloudQueryInput" placeholder="Ask Hindsight Cloud to recall facts or reflect across survey cycles..." />
+          <button type="button" class="btn btn-ghost" id="runRecallBtn">Recall Facts</button>
+          <button type="button" class="btn btn-secondary" id="runReflectBtn">Reflect &amp; Synthesize</button>
+        </div>
+
+        <div id="cloudQueryOutput" class="cloud-output hidden"></div>
+      </div>
+
+      <!-- Hindsight Memory Intelligence Ledger -->
+      <div class="card section-block">
+        <div class="card-header-row">
+          <div>
+            <div class="eyebrow">HINDSIGHT MEMORY INSPECTOR</div>
+            <h3 class="card-title-sm">What JANSMRITI Remembered, Recalled &amp; Learned</h3>
+            <p class="muted-sm">Live operational memory stream updated whenever you verify or resolve records in the Citizen or Enumerator portals.</p>
+          </div>
+          <div class="mem-filter-pills" id="memoryFilterPills">
+            <button class="mem-pill active" data-op="All">All</button>
+            <button class="mem-pill" data-op="Retain">Retain</button>
+            <button class="mem-pill" data-op="Recall">Recall</button>
+            <button class="mem-pill" data-op="Reflect">Reflect</button>
+            <button class="mem-pill" data-op="Feedback">Feedback</button>
+            <button class="mem-pill" data-op="Adaptation">Adaptation</button>
+          </div>
+        </div>
+        <div id="memoryLogStream" class="memory-stream"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Smart Household Registration Modal -->
+  <div class="modal-backdrop hidden" id="registerModal">
+    <div class="modal-card">
+      <div class="card-header-row">
+        <div>
+          <div class="eyebrow">SMART HOUSEHOLD REGISTRATION</div>
+          <h3 class="card-title-sm">Assign Unique Survey Identifier</h3>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="closeRegisterModalBtn">✕</button>
+      </div>
+      <form id="registerHouseholdForm" class="modal-form">
+        <div class="form-row-2">
+          <label>Head of Household
+            <input type="text" name="headName" required placeholder="e.g. Srinivas Reddy" />
+          </label>
+          <label>Ward
+            <select name="wardId">
+              <option value="Ward 01">Ward 01</option>
+              <option value="Ward 02" selected>Ward 02</option>
+              <option value="Ward 03">Ward 03</option>
+              <option value="Ward 04">Ward 04</option>
+            </select>
+          </label>
+        </div>
+        <label>Street Address
+          <input type="text" name="address" required placeholder="H.No 8-22, Madhapur, Hyderabad" />
+        </label>
+        <div class="form-row-2">
+          <label>Phone
+            <input type="text" name="phone" required value="+91 98490 55110" />
+          </label>
+          <label>Preferred Language
+            <select name="preferredLanguage">
+              <option value="Telugu">Telugu</option>
+              <option value="Hindi">Hindi</option>
+              <option value="English">English</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row-4">
+          <label>Members <input type="number" name="familyMembers" min="1" value="4" /></label>
+          <label>Employed <input type="number" name="employedMembers" min="0" value="2" /></label>
+          <label>Students <input type="number" name="students" min="0" value="1" /></label>
+          <label>Seniors <input type="number" name="seniorCitizens" min="0" value="1" /></label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelRegisterBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Register &amp; Retain Baseline</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Hindsight Cloud Connect Modal -->
+  <div class="modal-backdrop hidden" id="hindsightModal">
+    <div class="modal-card">
+      <div class="card-header-row">
+        <div>
+          <div class="eyebrow">HINDSIGHT CLOUD INTEGRATION</div>
+          <h3 class="card-title-sm">Connect Vectorize Hindsight Account</h3>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="closeCloudModalBtn">✕</button>
+      </div>
+      <div class="recall-banner" style="margin-top:0;">
+        <strong>Where to get your credentials in Hindsight UI:</strong>
+        <span>1. Click <b>Select a bank</b> (or create <code>jansmriti-hyderabad</code>).<br/>2. Open the <b>Connect</b> tab in the top bar and copy your API key (<code>hsk_...</code>).</span>
+      </div>
+      <form id="hindsightConfigForm" class="modal-form">
+        <label>Hindsight API Base URL
+          <input type="url" name="baseUrl" id="cloudBaseUrlInput" value="https://api.hindsight.vectorize.io" required />
+        </label>
+        <label>Memory Bank ID
+          <input type="text" name="bankId" id="cloudBankIdInput" value="jansmriti-hyderabad" required placeholder="e.g. jansmriti-hyderabad" />
+        </label>
+        <label>Hindsight API Key (stored in server memory only)
+          <input type="password" name="apiKey" id="cloudApiKeyInput" placeholder="hsk_..." autocomplete="off" />
+        </label>
+        <div id="cloudModalStatus" class="muted-sm"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost hidden" id="disconnectCloudBtn">Disconnect</button>
+          <button type="button" class="btn btn-ghost" id="cancelCloudModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-secondary">Verify &amp; Connect Cloud</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
