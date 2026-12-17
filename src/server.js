@@ -263,7 +263,10 @@ export function createAppServer(engine = new HindsightEngine()) {
       try {
         const data = await fs.readFile(resolved);
         const ext = path.extname(resolved);
-        res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+        res.writeHead(200, {
+          'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
+          'Cache-Control': 'no-store'
+        });
         res.end(data);
       } catch {
         res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
