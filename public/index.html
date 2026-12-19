@@ -7,10 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=5" />
+  <link rel="stylesheet" href="/styles.css?v=6" />
 </head>
 <body>
   <div class="civic-ribbon" aria-hidden="true"></div>
+  <div class="ambient-backdrop" aria-hidden="true"></div>
+  <canvas id="memoryCanvas" class="memory-canvas" aria-hidden="true"></canvas>
 
   <header class="topbar">
     <div class="container topbar-inner">
@@ -92,7 +94,7 @@
         </div>
 
         <!-- Illustrative Household #1042 Live Card -->
-        <aside class="card card-elevated hero-showcase">
+        <aside class="card card-elevated hero-showcase" id="hero1042Card">
           <div class="card-header-row">
             <div>
               <span class="mono-tag">HYDERABAD • HH-1042</span>
@@ -341,10 +343,15 @@
               <h3 class="card-title-sm">Conversational Delta Check</h3>
               <p class="muted-sm">Speak using your microphone or tap a realistic sample utterance below.</p>
             </div>
-            <label class="toggle-inline">
-              <input type="checkbox" id="ttsToggle" />
-              <span>Read AI replies aloud</span>
-            </label>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="voice-waveform" id="voiceWaveform" aria-hidden="true" title="Voice & NLP Engine">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <label class="toggle-inline">
+                <input type="checkbox" id="ttsToggle" />
+                <span>Read AI replies aloud</span>
+              </label>
+            </div>
           </div>
 
           <div class="chat-feed" id="citizenChatFeed"></div>
@@ -701,6 +708,6 @@
 
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script type="module" src="/app.js?v=5"></script>
+  <script type="module" src="/app.js?v=6"></script>
 </body>
 </html>

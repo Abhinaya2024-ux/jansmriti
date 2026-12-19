@@ -1,3 +1,5 @@
+import { initMemoryCanvas } from './memoryCanvas.js?v=6';
+
 const state = {
   activeTab: 'overview',
   households: [],
@@ -38,6 +40,62 @@ function escapeHtml(str) {
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
+}
+
+// ---------------- Animation Helpers ----------------
+function animateNumber(el, targetVal, { duration = 520, format = (v) => Math.round(v).toLocaleString() } = {}) {
+  if (!el) return;
+  const end = Number(targetVal);
+  if (!Number.isFinite(end)) {
+    el.textContent = targetVal;
+    return;
+  }
+  const start = Number(el.dataset.numValue ?? 0);
+  el.dataset.numValue = String(end);
+  if (start === end) {
+    el.textContent = format(end);
+    return;
+  }
+  const t0 = performance.now();
+  function tick(now) {
+    const progress = Math.min(1, (now - t0) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = format(start + (end - start) * eased);
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function pulseClass(el, className) {
+  if (!el) return;
+  el.classList.remove(className);
+  void el.offsetWidth;
+  el.classList.add(className);
+}
+
+function setWaveformActive(active) {
+  const wf = document.getElementById('voiceWaveform');
+  if (wf) wf.classList.toggle('active', active);
+}
+
+function setupScrollReveal() {
+  const targets = document.querySelectorAll('.section-block');
+  targets.forEach((el) => el.classList.add('reveal-section'));
+  if (!('IntersectionObserver' in window)) {
+    targets.forEach((el) => el.classList.add('is-visible'));
+    return;
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      });
+    },
+    { threshold: 0.08 }
+  );
+  targets.forEach((el) => observer.observe(el));
 }
 
 // ---------------- Data Loading ----------------
@@ -106,6 +164,15 @@ function switchTab(tabName) {
   });
   document.querySelectorAll('.tab-panel').forEach((panel) => {
     panel.classList.toggle('active', panel.id === `tab-${tabName}`);
+  });
+  if (tabName === 'government' && state.dashboard) {
+    renderGovernmentPortal();
+  }
+  requestAnimationFrame(() => {
+    document.querySelectorAll(`#tab-${tabName} .reveal-section`).forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.95) el.classList.add('is-visible');
+    });
   });
 }
 
@@ -236,6 +303,7 @@ async function analyzeCitizenResponse(rawText) {
   const hhId = state.selectedCitizenId;
   const language = document.getElementById('citizenLanguageSelect').value;
   appendChatMessage('user', `Citizen (${language})`, text);
+  setWaveformActive(true);
 
   try {
     const parsed = await api('/api/voice-parse', {
@@ -248,6 +316,8 @@ async function analyzeCitizenResponse(rawText) {
     renderCitizenDiffProposal(parsed);
   } catch (err) {
     showToast(`Error analyzing response: ${err.message}`);
+  } finally {
+    setTimeout(() => setWaveformActive(false), 1200);
   }
 }
 
@@ -307,6 +377,7 @@ function setupSpeechRecognition() {
     listening = true;
     micBtn.classList.add('listening');
     micLabel.textContent = 'Listening...';
+    setWaveformActive(true);
 
     recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;
@@ -320,6 +391,7 @@ function setupSpeechRecognition() {
       listening = false;
       micBtn.classList.remove('listening');
       micLabel.textContent = 'Speak';
+      setWaveformActive(false);
     };
     recognition.start();
   });
@@ -588,30 +660,36 @@ function renderGovernmentPortal() {
   document.getElementById('govKpiGrid').innerHTML = `
     <div class="kpi-card">
       <div class="kpi-label">Total Population</div>
-      <div class="kpi-val">${metrics.totalPopulation.toLocaleString()}</div>
+      <div class="kpi-val" id="kpiValPop">0</div>
       <div class="kpi-sub">${isCity ? 'City-scale demo projection' : 'Live 100-HH simulation'}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Registered Households</div>
-      <div class="kpi-val">${metrics.registeredHouseholds.toLocaleString()}</div>
+      <div class="kpi-val" id="kpiValReg">0</div>
       <div class="kpi-sub">Unique HH identifiers</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Verified Households</div>
-      <div class="kpi-val" style="color:var(--emerald);">${metrics.verifiedHouseholds.toLocaleString()}</div>
+      <div class="kpi-val" id="kpiValVer" style="color:var(--emerald);">0</div>
       <div class="kpi-sub">${metrics.completionPct}% survey completion</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Pending Households</div>
-      <div class="kpi-val" style="color:var(--saffron);">${metrics.pendingHouseholds.toLocaleString()}</div>
+      <div class="kpi-val" id="kpiValPen" style="color:var(--saffron);">0</div>
       <div class="kpi-sub">Scheduled via Hindsight slots</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Avoidable Repeat Visits</div>
-      <div class="kpi-val" style="color:var(--indigo);">${isCity ? metrics.avoidableRepeatVisits : metrics.avoidableVisitsSaved}</div>
+      <div class="kpi-val" id="kpiValSav" style="color:var(--indigo);">0</div>
       <div class="kpi-sub">${isCity ? metrics.potentialDuplicates + ' potential duplicates' : metrics.openAnomaliesCount + ' open flags in queue'}</div>
     </div>
   `;
+
+  animateNumber(document.getElementById('kpiValPop'), metrics.totalPopulation);
+  animateNumber(document.getElementById('kpiValReg'), metrics.registeredHouseholds);
+  animateNumber(document.getElementById('kpiValVer'), metrics.verifiedHouseholds);
+  animateNumber(document.getElementById('kpiValPen'), metrics.pendingHouseholds);
+  animateNumber(document.getElementById('kpiValSav'), isCity ? metrics.avoidableRepeatVisits : metrics.avoidableVisitsSaved);
 
   // Ward Progress Bars
   const wards = isCity ? dash.cityScaleDemoBenchmark.wardProgress : dash.wardProgress;
@@ -680,12 +758,18 @@ function renderCycleBenchmarkCharts(cycles) {
           const vB = Number(c[spec.keyB]);
           const hH = Math.max(4, Math.round((vH / spec.max) * chartH));
           const hB = Math.max(4, Math.round((vB / spec.max) * chartH));
+          const delayH = (idx * 0.1).toFixed(2);
+          const delayB = (idx * 0.1 + 0.06).toFixed(2);
           return `
-            <rect x="${x0}" y="${barBaseY - hH}" width="36" height="${hH}" rx="4" fill="#4F46E5"></rect>
-            <text x="${x0 + 18}" y="${barBaseY - hH - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4F46E5">${vH}${spec.unit}</text>
-            <rect x="${x0 + 44}" y="${barBaseY - hB}" width="36" height="${hB}" rx="4" fill="#94A3B8"></rect>
-            <text x="${x0 + 62}" y="${barBaseY - hB - 5}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">${vB}${spec.unit}</text>
-            <text x="${x0 + 40}" y="156" text-anchor="middle" font-size="11" fill="#475569">${escapeHtml(c.cycle.split(' ')[0] + ' ' + c.cycle.split(' ')[1])}</text>
+            <rect class="svg-bar-anim" style="animation-delay:${delayH}s" x="${x0}" y="${barBaseY - hH}" width="36" height="${hH}" rx="5" fill="#6366F1">
+              <title>${escapeHtml(c.cycle)} • JANSMRITI + Hindsight: ${vH}${spec.unit}</title>
+            </rect>
+            <text x="${x0 + 18}" y="${barBaseY - hH - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#22D3EE">${vH}${spec.unit}</text>
+            <rect class="svg-bar-anim" style="animation-delay:${delayB}s" x="${x0 + 44}" y="${barBaseY - hB}" width="36" height="${hB}" rx="5" fill="#475569">
+              <title>${escapeHtml(c.cycle)} • Memory-Disabled Baseline: ${vB}${spec.unit}</title>
+            </rect>
+            <text x="${x0 + 62}" y="${barBaseY - hB - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="#CBD5E1">${vB}${spec.unit}</text>
+            <text x="${x0 + 40}" y="156" text-anchor="middle" font-size="11" fill="#94A3B8">${escapeHtml(c.cycle.split(' ')[0] + ' ' + c.cycle.split(' ')[1])}</text>
           `;
         })
         .join('');
@@ -694,7 +778,7 @@ function renderCycleBenchmarkCharts(cycles) {
         <div class="bench-card">
           <div class="bench-title">${escapeHtml(spec.title)}</div>
           <svg viewBox="0 0 ${svgW} ${svgH}" width="100%" height="auto" role="img" aria-label="${escapeHtml(spec.title)}">
-            <line x1="20" y1="${barBaseY}" x2="${svgW - 15}" y2="${barBaseY}" stroke="#CBD5E1" stroke-width="1" />
+            <line x1="20" y1="${barBaseY}" x2="${svgW - 15}" y2="${barBaseY}" stroke="rgba(148, 163, 184, 0.28)" stroke-width="1" />
             ${groups}
           </svg>
         </div>`;
@@ -764,6 +848,9 @@ function bindEvents() {
     });
     showToast('HH-1042 updated live: 5→4 family members, 2→3 employed residents!');
     await refreshAll();
+    pulseClass(document.getElementById('hero1042Card'), 'flash-update');
+    pulseClass(document.getElementById('heroCurrMembers'), 'delta-pop');
+    pulseClass(document.getElementById('heroCurrEmployed'), 'delta-pop');
   });
 
   // Citizen Portal Controls
@@ -992,5 +1079,7 @@ function bindEvents() {
 }
 
 // ---------------- Boot ----------------
+initMemoryCanvas();
+setupScrollReveal();
 bindEvents();
 refreshAll().catch((err) => showToast(`Failed to load JANSMRITI: ${err.message}`));
